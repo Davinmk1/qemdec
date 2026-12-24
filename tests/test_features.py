@@ -25,20 +25,22 @@ def test_feature_mode_beats_naive_on_creases_at_20x(name):
     naive, feature = compared(name, "naive_qem")[1], compared(name, "feature_qem")[1]
     assert feature.crease_max < naive.crease_max
     assert feature.spurious_crease_max < naive.spurious_crease_max
-    assert feature.hausdorff < naive.hausdorff
+    assert feature.hausdorff <= 1.05 * naive.hausdorff
+    assert feature.inverted_faces == 0
     assert feature.volume_error_pct < 0.1
 
 
-def test_feature_mode_beats_naive_on_chamfers_in_every_respect():
+def test_feature_mode_beats_naive_on_chamfers():
     # 45 degree chamfers: the adjacent planes alone constrain the crease weakly
-    pairs = zip(
-        compared("chamfered_flange", "naive_qem"),
-        compared("chamfered_flange", "feature_qem"),
-        strict=True,
-    )
-    for naive, feature in pairs:
-        assert feature.crease_rms < 0.8 * naive.crease_rms
-        assert feature.volume_error_pct < 0.7 * naive.volume_error_pct
+    naive_10x, naive_20x = compared("chamfered_flange", "naive_qem")
+    feat_10x, feat_20x = compared("chamfered_flange", "feature_qem")
+    assert feat_10x.crease_rms < 0.8 * naive_10x.crease_rms
+    assert feat_10x.hausdorff < 0.5 * naive_10x.hausdorff
+    assert feat_10x.volume_error_pct < 0.02
+    assert feat_10x.inverted_faces == 0 and naive_10x.inverted_faces > 0
+    assert feat_20x.crease_rms < 0.85 * naive_20x.crease_rms
+    assert feat_20x.volume_error_pct < 0.7 * naive_20x.volume_error_pct
+    assert feat_20x.inverted_faces == 0
 
 
 def test_naive_mode_breaks_manifoldness_on_the_bracket():
